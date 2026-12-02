@@ -58,6 +58,7 @@ import { isCurrentLocalRoom, reject, singleMxcUpload, success, successSync, spli
 import { deop, op } from "./op";
 import { CommandCategories } from "./interface";
 import { Command } from "./command";
+import { htmlSerializeFromMdIfNeeded } from "../editor/serialize";
 import { goto, join } from "./join";
 import { manuallyVerifyDevice } from "../components/views/dialogs/ManualDeviceKeyVerificationDialog";
 import upgraderoom from "./upgraderoom/upgraderoom";
@@ -73,7 +74,8 @@ export const Commands = [
         args: "<message>",
         description: _td("slash_command|spoiler"),
         runFn: function (cli, roomId, threadId, message = "") {
-            return successSync(ContentHelpers.makeHtmlMessage(message, `<span data-mx-spoiler>${message}</span>`));
+            const html = htmlSerializeFromMdIfNeeded(message) ?? message;
+            return successSync(ContentHelpers.makeHtmlMessage(message, `<span data-mx-spoiler>${html}</span>`));
         },
         category: CommandCategories.messages,
     }),

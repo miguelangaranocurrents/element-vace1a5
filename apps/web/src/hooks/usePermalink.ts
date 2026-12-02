@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type MatrixEvent, type Room, type RoomMember } from "matrix-js-sdk/src/matrix";
+import { type MatrixEvent, type Room, type RoomMember, User } from "matrix-js-sdk/src/matrix";
 
 import { type ButtonEvent } from "../components/views/elements/AccessibleButton";
 import { PillType } from "../components/views/elements/PillType";
@@ -150,6 +150,16 @@ export const usePermalink: (args: Args) => HookResult = ({
             dis.dispatch({
                 action: Action.ViewUser,
                 member: member,
+            });
+        };
+    } else if (type === PillType.UserMention && resourceId) {
+        // The member is not (yet) known: still handle the click in-app instead of following the link
+        onClick = (e: ButtonEvent): void => {
+            e.preventDefault();
+            e.stopPropagation();
+            dis.dispatch({
+                action: Action.ViewUser,
+                member: new User(resourceId),
             });
         };
     } else if (type === PillType.RoomMention) {
